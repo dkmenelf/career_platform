@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import AdminPanel from './AdminPanel';
 
 function Dashboard({ token, onLogout }) {
   const [cvs, setCvs] = useState([]);
@@ -7,6 +8,8 @@ function Dashboard({ token, onLogout }) {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState('');
   const [selectedCV, setSelectedCV] = useState(null);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   const api = axios.create({
     baseURL: 'http://localhost:8080',
@@ -15,6 +18,7 @@ function Dashboard({ token, onLogout }) {
 
   useEffect(() => {
     fetchCVs();
+    fetchCurrentUser();
   }, []);
 
   const fetchCVs = async () => {
@@ -26,14 +30,21 @@ function Dashboard({ token, onLogout }) {
     }
   };
 
+  const fetchCurrentUser = async () => {
+    try {
+      const response = await api.get('/api/user/me');
+      setCurrentUser(response.data);
+    } catch (err) {
+      console.error('Kullanıcı bilgisi alınamadı', err);
+    }
+  };
+
   const handleUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     setUploading(true);
     const formData = new FormData();
     formData.append('file', file);
-
     try {
       await api.post('/api/cv/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
@@ -50,7 +61,6 @@ function Dashboard({ token, onLogout }) {
     setAnalyzing(true);
     setSelectedCV(cvId);
     setAnalysis('');
-
     try {
       const response = await api.post(`/api/cv/${cvId}/analyze`);
       setAnalysis(response.data);
@@ -61,16 +71,25 @@ function Dashboard({ token, onLogout }) {
     }
   };
 
+  if (showAdmin) {
+    return <AdminPanel token={token} onBack={() => setShowAdmin(false)} />;
+  }
+
   return (
     <div style={styles.container}>
-      {/* Header */}
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>🎯 Kariyer Platformu</h1>
-        <button style={styles.logoutBtn} onClick={onLogout}>Çıkış</button>
+        <div>
+          {currentUser?.role === 'ADMIN' && (
+            <button style={styles.adminBtn} onClick={() => setShowAdmin(true)}>
+              🛡️ Admin
+            </button>
+          )}
+          <button style={styles.logoutBtn} onClick={onLogout}>Çıkış</button>
+        </div>
       </div>
 
       <div style={styles.content}>
-        {/* CV Yükleme */}
         <div style={styles.card}>
           <h2 style={styles.cardTitle}>📄 CV Yükle</h2>
           <p style={styles.cardDesc}>PDF formatında CV'nizi yükleyin, AI analiz etsin</p>
@@ -86,7 +105,6 @@ function Dashboard({ token, onLogout }) {
           </label>
         </div>
 
-        {/* CV Listesi */}
         <div style={styles.card}>
           <h2 style={styles.cardTitle}>📋 CV'lerim ({cvs.length})</h2>
           {cvs.length === 0 ? (
@@ -112,7 +130,6 @@ function Dashboard({ token, onLogout }) {
           )}
         </div>
 
-        {/* AI Analiz Sonucu */}
         {analysis && (
           <div style={styles.card}>
             <h2 style={styles.cardTitle}>🤖 AI Analiz Sonucu</h2>
@@ -134,6 +151,16 @@ const styles = {
     alignItems: 'center',
   },
   headerTitle: { color: 'white', margin: 0, fontSize: '24px' },
+  adminBtn: {
+    background: 'rgba(255,255,255,0.2)',
+    color: 'white',
+    border: '1px solid rgba(255,255,255,0.4)',
+    padding: '8px 20px',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    marginRight: '12px',
+  },
   logoutBtn: {
     background: 'rgba(255,255,255,0.2)',
     color: 'white',
