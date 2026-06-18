@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import Login from './pages/Login';
+import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
+  const [page, setPage] = useState('login');
 
   const handleLogin = (newToken) => {
     localStorage.setItem('token', newToken);
@@ -13,17 +15,18 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     setToken(null);
+    setPage('login');
   };
 
-  return (
-    <div>
-      {token ? (
-        <Dashboard token={token} onLogout={handleLogout} />
-      ) : (
-        <Login onLogin={handleLogin} />
-      )}
-    </div>
-  );
+  if (token) {
+    return <Dashboard token={token} onLogout={handleLogout} />;
+  }
+
+  if (page === 'register') {
+    return <Register onLogin={handleLogin} onSwitchToLogin={() => setPage('login')} />;
+  }
+
+  return <Login onLogin={handleLogin} onSwitchToRegister={() => setPage('register')} />;
 }
 
 export default App;

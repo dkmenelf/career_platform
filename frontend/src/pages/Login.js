@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-function Login({ onLogin }) {
+function Login({ onLogin, onSwitchToRegister }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -62,6 +62,12 @@ function Login({ onLogin }) {
             {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
           </button>
         </form>
+        <p style={styles.switchText}>
+  Hesabın yok mu?{' '}
+  <span style={styles.switchLink} onClick={onSwitchToRegister}>
+    Kayıt ol
+  </span>
+</p>
       </div>
     </div>
   );
@@ -127,6 +133,16 @@ const styles = {
     color: '#e53e3e',
     marginBottom: '16px',
     textAlign: 'center',
+  },
+  switchText: {
+  textAlign: 'center',
+  marginTop: '24px',
+  color: '#666',
+  },
+switchLink: {
+  color: '#667eea',
+  cursor: 'pointer',
+  fontWeight: '600',
   }
 };
 
