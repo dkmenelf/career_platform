@@ -14,7 +14,7 @@ function Register({ onLogin, onSwitchToLogin }) {
     setError('');
 
     try {
-      const response = await axios.post('http://localhost:8080/api/auth/register', {
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/api/auth/register`, {
         fullName,
         email,
         password

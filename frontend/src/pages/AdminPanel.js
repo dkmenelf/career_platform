@@ -8,7 +8,7 @@ function AdminPanel({ token, onBack }) {
   const [activeTab, setActiveTab] = useState('stats');
 
   const api = axios.create({
-    baseURL: 'http://localhost:8080',
+    baseURL: process.env.REACT_APP_API_URL,
     headers: { Authorization: `Bearer ${token}` }
   });
 
